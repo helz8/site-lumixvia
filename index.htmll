@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMIXVIA – Poste Interativo</title>
+<meta name="description" content="Poste interativo com Arduino que acende quando detecta pedestres à noite. Projeto CESAR School.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C1B1D;--bg2:#163430;--gold:#D4AF37;--gold2:#E8C766;--ink:#FFF4D6;--mute:#b9c9c3;--line:#24413f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif}
+a{color:var(--gold2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{background:radial-gradient(70% 90% at 50% 110%,var(--bg2),var(--bg) 70%);padding:72px 0 56px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:18px}
+.logo svg{width:64px;height:128px}
+.logo h1{margin:0;font:800 clamp(44px,9vw,92px)/1 Outfit,sans-serif;letter-spacing:.02em;color:var(--gold);text-shadow:0 0 24px rgba(232,190,90,.35)}
+.tag{margin:14px 0 26px;color:var(--mute);font-size:19px}
+.tag b{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;border:1px solid var(--gold);color:var(--ink);text-decoration:none;font-weight:600}
+.btn.main{background:var(--gold);color:#111}
+.btn:hover{background:var(--gold2);color:#111}
+nav{position:sticky;top:0;background:rgba(12,27,29,.95);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:18px;overflow-x:auto;padding:12px 20px}
+nav a{color:var(--mute);text-decoration:none;white-space:nowrap;font-size:15px}
+nav a:hover{color:var(--gold2)}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+h2{font-size:28px;margin:0 0 14px;color:var(--gold2);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--bg2);border-radius:12px;padding:18px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold2);font-weight:600}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+pre{background:#081314;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.warn{background:#2a1414;border-left:4px solid #e07a5f;padding:12px 16px;border-radius:8px;margin-top:16px;font-size:15px}
+ol li,ul li{margin-bottom:6px}
+footer{padding:28px 0 40px;text-align:center;color:var(--mute);font-size:14px}
+@media(max-width:600px){.logo{flex-direction:column;gap:8px}.logo svg{width:48px;height:96px}td,th{padding:8px 6px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 60 120" aria-hidden="true">
+        <path d="M4 30 30 6 56 30z" fill="none" stroke="#d4af37" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M14 30 30 15 46 30M22 30l8-8 8 8" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+        <rect x="10" y="31" width="40" height="30" rx="2" fill="#fff4d6" stroke="#d4af37" stroke-width="3"/>
+        <circle cx="30" cy="46" r="6" fill="#f2c14e"/>
+        <rect x="22" y="62" width="16" height="50" fill="#111" stroke="#d4af37" stroke-width="1.5"/>
+        <rect x="25" y="65" width="2" height="44" fill="#f0d27a"/><rect x="22" y="68" width="16" height="2" fill="#d4af37"/>
+        <rect x="14" y="112" width="32" height="6" rx="1" fill="#111" stroke="#d4af37" stroke-width="1.5"/>
+      </svg>
+      <h1>LUMIXVIA</h1>
+    </div>
+    <p class="tag">Na medida certa, <b>no momento certo.</b><br>Poste interativo com Arduino que acende quando detecta pedestres à noite.</p>
+    <div class="btns">
+      <a class="btn main" href="https://sites.google.com/cesar.school/projetogrupoo2/home">Site do projeto</a>
+      <a class="btn" href="README.md">README</a>
+      <a class="btn" href="TUTORIAL.md">Tutorial</a>
+      <a class="btn" href="codigo/">Código</a>
+      <a class="btn" href="esquematico/">Esquemático</a>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#ideia">A ideia</a><a href="#funciona">Como funciona</a><a href="#componentes">Componentes</a>
+  <a href="#ligacoes">Ligações</a><a href="#executar">Como executar</a><a href="#arquivos">Arquivos</a>
+</div></nav>
+
+<main class="wrap">
+  <section id="ideia">
+    <h2>A ideia</h2>
+    <p>Postes comuns ficam acesos a noite inteira, mesmo com a rua vazia. O LUMIXVIA acende só quando é preciso: à noite, ao perceber alguém por perto, a luz liga e permanece acesa enquanto houver movimento. Pensado para a Praça do Derby, em Recife, este é o protótipo funcional em escala, feito em MDF com placas de acrílico.</p>
+  </section>
+
+  <section id="funciona">
+    <h2>Como funciona</h2>
+    <div class="cards">
+      <div class="card"><h3>☀️ Dia</h3><p>O LDR detecta claridade e a lâmpada fica apagada.</p></div>
+      <div class="card"><h3>🌙 Noite, sem ninguém</h3><p>A lâmpada continua apagada, economizando energia.</p></div>
+      <div class="card"><h3>🚶 Noite, alguém passa</h3><p>Um dos 4 sensores ultrassônicos detecta movimento, o relé liga a lâmpada e ela apaga 5 s após o último movimento.</p></div>
+    </div>
+  </section>
+
+  <section id="componentes">
+    <h2>Componentes</h2>
+    <table>
+      <tr><th>Qtd</th><th>Componente</th><th>Função</th></tr>
+      <tr><td>1</td><td>Arduino Uno R3</td><td>Lê os sensores e decide quando acender</td></tr>
+      <tr><td>4</td><td>Sensor ultrassônico HC-SR04</td><td>Detecta movimento nas 4 faces do poste</td></tr>
+      <tr><td>1</td><td>LDR + resistor 10 kΩ</td><td>Mede a luz ambiente (dia ou noite)</td></tr>
+      <tr><td>1</td><td>Módulo relé 5 V, 1 canal, 10 A</td><td>Liga e desliga a lâmpada</td></tr>
+      <tr><td>1</td><td>Lâmpada LED E27 bivolt (4–8 W) + bocal E27</td><td>Iluminação</td></tr>
+      <tr><td>1</td><td>Bateria 9 V com plugue P4</td><td>Alimenta o Arduino</td></tr>
+      <tr><td>–</td><td>Protoboard, jumpers, estrutura em MDF e acrílico</td><td>Montagem</td></tr>
+    </table>
+  </section>
+
+  <section id="ligacoes">
+    <h2>Ligações</h2>
+    <table>
+      <tr><th>Componente</th><th>Arduino</th></tr>
+      <tr><td>HC-SR04 #1 (TRIG / ECHO)</td><td>5 / 6</td></tr>
+      <tr><td>HC-SR04 #2 (TRIG / ECHO)</td><td>10 / 9</td></tr>
+      <tr><td>HC-SR04 #3 (TRIG / ECHO)</td><td>7 / 8</td></tr>
+      <tr><td>HC-SR04 #4 (TRIG / ECHO)</td><td>11 / 12</td></tr>
+      <tr><td>VCC e GND dos sensores e do relé</td><td>5V e GND (pelas trilhas da protoboard)</td></tr>
+      <tr><td>LDR</td><td>Entre 5V e A0; resistor 10 kΩ entre A0 e GND</td></tr>
+      <tr><td>Módulo relé IN</td><td>Pino 3</td></tr>
+      <tr><td>Relé COM / NO</td><td>Fase da tomada → COM · NO → bocal · neutro → bocal</td></tr>
+      <tr><td>Bateria 9 V</td><td>Conector P4 (ou + no VIN, – no GND)</td></tr>
+    </table>
+    <div class="warn"><b>Segurança:</b> a lâmpada usa 127/220 V. Monte e mexa no circuito sempre com o plugue fora da tomada, e mantenha os fios de 220 V apenas nos parafusos do relé e no bocal, nunca na protoboard.</div>
+  </section>
+
+  <section id="executar">
+    <h2>Como executar</h2>
+    <ol>
+      <li>Instale a <a href="https://www.arduino.cc/en/software">Arduino IDE</a>.</li>
+      <li>Em <b>Ferramentas → Gerenciar Bibliotecas</b>, instale a biblioteca <b>Ultrasonic</b> (Erick Simões).</li>
+      <li>Abra o arquivo <code>.ino</code> da pasta <code>codigo/</code>, selecione <b>Arduino Uno</b> e a porta, e clique em <b>Carregar</b>.</li>
+      <li>Abra o <b>Monitor Serial</b> (9600 baud) para ver luminosidade, distâncias e o estado da lâmpada.</li>
+      <li>Calibre <code>LIMITE_ESCURO</code> e <code>LIMITE_CLARO</code> de acordo com a luz do ambiente.</li>
+    </ol>
+    <p>Ajustes principais do código:</p>
+<pre>const int LIMIAR_MOVIMENTO = 15;        // variação em cm que conta como movimento
+const unsigned long TEMPO_ACESA = 5000; // tempo acesa após o último movimento
+const int LIMITE_ESCURO = 400;          // abaixo disso: noite
+const int LIMITE_CLARO  = 500;          // acima disso: dia
+const bool RELE_ATIVO_EM_LOW = true;    // módulo relé pronto liga com LOW</pre>
+  </section>
+
+  <section id="arquivos">
+    <h2>Arquivos do repositório</h2>
+    <ul>
+      <li><a href="README.md">README.md</a>: guia rápido de montagem e execução</li>
+      <li><a href="TUTORIAL.md">TUTORIAL.md</a>: artigo passo a passo para reproduzir o protótipo</li>
+      <li><a href="codigo/">codigo/</a>: código Arduino</li>
+      <li><a href="esquematico/">esquematico/</a>: diagramas de ligação e simulação no Tinkercad</li>
+      <li><a href="imagens/">imagens/</a>: fotos do processo e do protótipo</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  LUMIXVIA · Grupo 02 · CESAR School · <a href="https://sites.google.com/cesar.school/projetogrupoo2/home">site do projeto</a>
+</footer>
+
+</body>
+</html>
